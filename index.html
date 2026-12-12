@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPASVERSE — Platform Pembelajaran Interaktif Projek IPAS Fase E</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        },
+                        indigoDeep: {
+                            800: '#1e1b4b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .gradient-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0d9488 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- GLOBAL TOAST / NOTIFICATION BANNER -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- CUSTOM CONFIRMATION MODAL (No window.confirm / alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="confirm-icon-bg" class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Pengiriman</h3>
+                    <p id="confirm-subtitle" class="text-xs text-slate-500">Pastikan seluruh jawaban telah diperiksa</p>
+                </div>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+                Apakah Anda yakin ingin mengirim jawaban sekarang? Setelah dikirim, jawaban kuis akan dikunci dan skor otomatis direkam ke sistem.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Periksa Kembali
+                </button>
+                <button id="confirm-ok-btn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 shadow-sm shadow-teal-600/20 transition flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Ya, Kirim Jawaban</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP NAVIGATION BAR (Shown when logged in) -->
+    <header id="app-navbar" class="hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-teal-500/20">
+                        <i data-lucide="atom" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-lg tracking-tight text-slate-900">IPASVERSE</span>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">v1.0</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Projek IPAS Fase E • SMKN 5 Kepulauan Selayar</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (Dynamic by Role) -->
+                <nav id="nav-links" class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl"></nav>
+
+                <!-- User Info & Logout -->
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p id="nav-user-name" class="text-sm font-semibold text-slate-800 leading-tight">Nama Pengguna</p>
+                        <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                            <span id="nav-role-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">SISWA</span>
+                            <span id="nav-class-label" class="text-[11px] text-slate-500">X SMK</span>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" title="Keluar Akun" class="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Bottom/Sub Navigation -->
+            <div id="mobile-nav-links" class="flex md:hidden items-center gap-1 pb-2.5 overflow-x-auto"></div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: LOGIN & ROLE-BASED ACCESS CONTROL (RBAC) PORTAL   -->
+        <!-- ========================================================= -->
+        <section id="view-login" class="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-8">
+            <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden fade-in">
+                
+                <!-- Left Branding & RBAC Info Panel -->
+                <div class="lg:col-span-6 gradient-hero text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-teal-400/10 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-blue-500/20 blur-2xl pointer-events-none"></div>
+
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-teal-200 mb-6">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Program 10.000 Karya Digital Guru 2026</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25">
+                                <i data-lucide="atom" class="w-7 h-7 text-teal-300"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-3xl font-extrabold tracking-tight">IPASVERSE</h1>
+                                <p class="text-xs text-blue-200">SMKN 5 Kepulauan Selayar</p>
+                            </div>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">
+                            Platform Pembelajaran Web Interaktif <strong>Projek IPAS Fase E (Kelas X SMK)</strong>. Eksplorasi konsep sains kontekstual kejuruan, kuis otomatis berumpan balik instan, dan pemantauan capaian belajar secara <em>real-time</em>.
+                        </p>
+
+                        <!-- RBAC Security Highlight -->
+                        <div class="bg-slate-900/40 border border-white/15 rounded-2xl p-4 space-y-2.5">
+                            <div class="flex items-center gap-2 text-xs font-bold text-teal-300 uppercase tracking-wider">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>Keamanan Data & Role-Based Access (RBAC)</span>
+                            </div>
+                            <ul class="text-xs text-slate-200 space-y-1.5">
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-teal-400 shrink-0 mt-0.5"></i>
+                                    <span><strong>Isolasi Privasi Siswa:</strong> Peserta didik hanya dapat mengakses modul, progres, dan nilai miliknya sendiri.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-blue-300 shrink-0 mt-0.5"></i>
+                                    <span><strong>Kendali Dashboard Guru:</strong> Guru memantau rekap nilai kelas, mengelola bank soal, dan mengekspor laporan CSV/Excel.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-blue-200">
+                        <span>Dikembangkan oleh <strong>Hasrawati Sarif</strong></span>
+                        <span id="db-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Sistem Aktif</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Login & Demo Quick-Access Panel -->
+                <div class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center bg-white">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900">Masuk ke Ruang Belajar</h2>
+                        <p class="text-sm text-slate-500 mt-1">Gunakan akun terdaftar atau klik tombol <strong>Akun Demo</strong> di bawah untuk uji coba langsung.</p>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Peran Pengguna</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="loginRole" value="siswa" checked class="peer sr-only">
+                                    <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-teal-600 peer-checked:bg-teal-50/60 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600 peer-checked:text-teal-800 transition">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                                        <span>Peserta Didik</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="loginRole" value="guru" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/60 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600 peer-checked:text-blue-800 transition">
+                                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                                        <span>Guru Pengampu</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="login-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                                <input id="login-name" type="text" required placeholder="Contoh: Andi Muhammad Rizky" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1">NISN / NIP / Kode Akun</label>
+                                <input id="login-id" type="text" required placeholder="Contoh: 0081234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label for="login-class" class="block text-xs font-semibold text-slate-700 mb-1">Kelas / Kompetensi</label>
+                                <select id="login-class" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                                    <option value="X TKJ 1">X TKJ 1 (Teknik Komputer & Jaringan)</option>
+                                    <option value="X Farmasi 1">X Farmasi 1 (Layanan Kesehatan)</option>
+                                    <option value="X Agribisnis 1">X Agribisnis 1 (Perikanan & Kelautan)</option>
+                                    <option value="Guru IPAS">Guru Projek IPAS Fase E</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span>Masuk ke IPASVERSE</span>
+                        </button>
+                    </form>
+
+                    <!-- Quick Demo Buttons for Presentation / Evaluators -->
+                    <div class="mt-6 pt-5 border-t border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span>Akses Cepat Akun Demo (Presentasi & Pengujian)</span>
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="quickDemoLogin('siswa')" class="p-3 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100/80 text-left transition group">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-teal-900">Akun Demo Siswa</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 text-teal-600 group-hover:translate-x-0.5 transition-transform"></i>
+                                </div>
+                                <p class="text-[11px] text-teal-700 mt-0.5">Nurul Aulia • X TKJ 1</p>
+                            </button>
+                            <button type="button" onclick="quickDemoLogin('guru')" class="p-3 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-left transition group">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-blue-900">Akun Demo Guru</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 text-blue-600 group-hover:translate-x-0.5 transition-transform"></i>
+                                </div>
+                                <p class="text-[11px] text-blue-700 mt-0.5">Hasrawati Sarif, S.Pd.</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: STUDENT HOME & 4-STEP GUIDE                       -->
+        <!-- ========================================================= -->
+        <section id="view-student-home" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 fade-in">
+            
+            <!-- Welcome Banner & Personal Progress -->
+            <div class="gradient-hero rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold text-teal-200">
+                            <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                            <span>Ruang Belajar Pribadi Terproteksi RBAC</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Selamat Datang, <span id="student-welcome-name" class="text-teal-300">Siswa</span>!</h2>
+                        <p class="text-sm text-blue-100 leading-relaxed max-w-2xl">
+                            Mari eksplorasi fenomena ilmiah di sekitar kita dan keterkaitannya dengan kompetensi keahlian SMK. Seluruh progres belajar dan nilai kuis hanya dapat dilihat oleh Anda dan guru pengampu.
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="switchView('modules')" class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-md">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                <span>Mulai Belajar Modul</span>
+                            </button>
+                            <button onclick="switchView('quiz')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25 transition flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Kerjakan Kuis & Tugas</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Personal Progress Card -->
+                    <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-200">Progres Belajar Saya</span>
+                            <span id="student-progress-percent" class="text-xl font-extrabold text-white">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-900/50 rounded-full overflow-hidden">
+                            <div id="student-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                            <div class="bg-slate-900/30 rounded-xl p-2.5">
+                                <p id="stat-modules-done" class="text-lg font-extrabold text-white">0/3</p>
+                                <p class="text-[11px] text-blue-200">Modul Selesai</p>
+                            </div>
+                            <div class="bg-slate-900/30 rounded-xl p-2.5">
+                                <p id="stat-quiz-score" class="text-lg font-extrabold text-teal-300">-</p>
+                                <p class="text-[11px] text-blue-200">Skor Kuis</p>
+                            </div>
+                            <div class="bg-slate-900/30 rounded-xl p-2.5">
+                                <p id="stat-task-status" class="text-lg font-extrabold text-amber-300">Belum</p>
+                                <p class="text-[11px] text-blue-200">Tugas Proyek</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Step Short Guide Panel (Added per LK-5 improvement) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-5 h-5 text-teal-600"></i>
+                            <span>Panduan Singkat 4 Langkah Belajar di IPASVERSE</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Ikuti alur berikut untuk menyelesaikan pembelajaran Projek IPAS Fase E secara tuntas.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 self-start">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        <span>Alur Belajar Mandiri</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center mb-3">1</span>
+                        <h4 class="font-bold text-sm text-slate-900 mb-1">Eksplorasi Modul</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Buka menu <strong>Modul Materi</strong>, pelajari 3 topik utama Projek IPAS serta studi kasus kejuruan SMK.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                        <span class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold text-xs flex items-center justify-center mb-3">2</span>
+                        <h4 class="font-bold text-sm text-slate-900 mb-1">Tandai Selesai</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Klik tombol <strong>Tandai Modul Selesai</strong> pada setiap topik untuk memperbarui indikator progres pribadi Anda.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mb-3">3</span>
+                        <h4 class="font-bold text-sm text-slate-900 mb-1">Kerjakan Kuis</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Uji pemahaman melalui <strong>Kuis Interaktif</strong>, periksa konfirmasi akhir, dan lihat pembahasan skor instan.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center mb-3">4</span>
+                        <h4 class="font-bold text-sm text-slate-900 mb-1">Kirim Tugas Proyek</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Tuliskan laporan singkat/refleksi studi kasus kejuruan pada formulir <strong>Pengumpulan Tugas</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Module Preview Cards -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-900">Topik Pembelajaran Projek IPAS Fase E</h3>
+                    <button onclick="switchView('modules')" class="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1">
+                        <span>Lihat Semua Materi</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="home-module-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: INTERACTIVE MODULES (PROJEK IPAS FASE E)          -->
+        <!-- ========================================================= -->
+        <section id="view-modules" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-extrabold text-slate-900">Modul Materi Interaktif Projek IPAS</h2>
+                <p class="text-sm text-slate-500 mt-1">Capaian Pembelajaran Fase E (Kelas X SMK) — Terintegrasi Konteks Kejuruan Kesehatan & Teknologi Informasi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Topic Selector Sidebar -->
+                <div class="lg:col-span-4 space-y-3" id="module-sidebar-list"></div>
+
+                <!-- Active Module Content Viewer -->
+                <div class="lg:col-span-8">
+                    <div id="module-detail-container" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: INTERACTIVE QUIZ & PROJECT SUBMISSION             -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 fade-in">
+            
+            <!-- Sub-tabs: Kuis Evaluasi vs Pengumpulan Tugas -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Evaluasi & Pengumpulan Tugas Proyek</h2>
+                    <p class="text-sm text-slate-500">Hasil kuis dan tugas Anda tersimpan secara privat dan otomatis masuk ke rekap guru.</p>
+                </div>
+                <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
+                    <button id="tab-btn-quiz" onclick="switchEvalTab('quiz')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                        Kuis Interaktif
+                    </button>
+                    <button id="tab-btn-task" onclick="switchEvalTab('task')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                        Pengumpulan Tugas
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL A: INTERACTIVE QUIZ -->
+            <div id="eval-panel-quiz" class="space-y-6">
+                <!-- Quiz Status / Score Banner (Shown after submission) -->
+                <div id="quiz-result-banner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-6 shadow-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">Hasil Evaluasi Kuis</span>
+                            <h3 class="text-2xl font-extrabold mt-2">Skor Anda: <span id="final-quiz-score">0</span> / 100</h3>
+                            <p id="final-quiz-feedback" class="text-sm text-emerald-100 mt-1">Terima kasih telah menyelesaikan kuis kontekstual Projek IPAS.</p>
+                        </div>
+                        <button onclick="resetQuizAttempt()" class="px-4 py-2.5 rounded-xl bg-white text-teal-800 hover:bg-teal-50 font-bold text-xs shadow-sm transition self-start sm:self-center">
+                            Ulangi Latihan Kuis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Navigator Pills -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap" id="quiz-nav-pills"></div>
+                    <span id="quiz-answered-counter" class="text-xs font-semibold text-slate-500">Terjawab: 0 dari 5 soal</span>
+                </div>
+
+                <!-- Active Question Card -->
+                <div id="quiz-question-card" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm"></div>
+            </div>
+
+            <!-- PANEL B: PROJECT / REFLECTION SUBMISSION -->
+            <div id="eval-panel-task" class="hidden">
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex items-start gap-3 p-4 rounded-2xl bg-blue-50 border border-blue-200">
+                        <i data-lucide="clipboard-list" class="w-6 h-6 text-blue-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h3 class="text-sm font-bold text-blue-950">Tugas Proyek Mini: Analisis Kasus IPAS Sesuai Kompetensi Keahlian</h3>
+                            <p class="text-xs text-blue-800 mt-1 leading-relaxed">
+                                Pilih satu permasalahan nyata di lingkungan sekolah atau bidang kejuruan Anda (misalnya: pengelolaan limbah medis/praktikum, efisiensi energi laboratorium komputer, atau pencemaran pesisir Kepulauan Selayar), lalu tuliskan rancangan solusi ilmiah Anda di bawah ini.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form id="task-submission-form" class="space-y-4">
+                        <div>
+                            <label for="task-topic" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Topik Projek IPAS yang Dipilih</label>
+                            <select id="task-topic" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                <option value="Makhluk Hidup dan Lingkungannya">1. Makhluk Hidup dan Lingkungannya (Ekosistem & Limbah)</option>
+                                <option value="Zat dan Perubahannya">2. Zat dan Perubahannya (Pemisahan Campuran & Bahan Kimia)</option>
+                                <option value="Energi dan Perubahannya">3. Energi dan Perubahannya (Efisiensi Daya & Energi Terbarukan)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="task-title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Judul Rancangan Proyek / Studi Kasus</label>
+                            <input id="task-title" type="text" required placeholder="Contoh: Audit Konsumsi Energi Listrik Lab Komputer SMKN 5 Kepulauan Selayar" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label for="task-summary" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Uraian Identifikasi Masalah, Konsep IPAS, dan Solusi</label>
+                            <textarea id="task-summary" rows="5" required placeholder="Tuliskan hasil pengamatan, konsep ilmiah IPAS yang mendasari, serta langkah solusi yang diusulkan..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="task-link" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tautan Laporan / Dokumentasi Foto (Opsional)</label>
+                            <input id="task-link" type="url" placeholder="https://drive.google.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span id="task-last-saved" class="text-xs text-slate-500 italic">Belum ada tugas yang dikirim.</span>
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+                                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                                <span>Kirim Tugas Proyek</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 5: TEACHER DASHBOARD (RBAC PROTECTED)                -->
+        <!-- ========================================================= -->
+        <section id="view-teacher-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 fade-in">
+            
+            <!-- Dashboard Header + Export CSV Button -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Akses Khusus Guru Pengampu (RBAC Verified)</span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Dashboard Pemantauan Belajar Kelas</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Rekap progres modul, skor kuis interaktif, dan status tugas proyek peserta didik secara <em>real-time</em>.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openAddQuestionModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2 border border-slate-300">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+                        <span>Tambah Soal Kuis</span>
+                    </button>
+                    <button onclick="exportGradesToCSV()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Ekspor Rekap Nilai (CSV)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Total Peserta Didik</span>
+                        <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <p id="kpi-total-students" class="text-2xl font-extrabold text-slate-900">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Terdaftar di kelas IPAS Fase E</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Rata-rata Skor Kuis</span>
+                        <i data-lucide="award" class="w-4 h-4 text-teal-600"></i>
+                    </div>
+                    <p id="kpi-avg-score" class="text-2xl font-extrabold text-teal-700">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Skala penilaian 0 – 100</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Ketuntasan Modul</span>
+                        <i data-lucide="book-check" class="w-4 h-4 text-indigo-600"></i>
+                    </div>
+                    <p id="kpi-module-completion" class="text-2xl font-extrabold text-indigo-700">0%</p>
+                    <p class="text-xs text-slate-500 mt-1">Rata-rata penyelesaian 3 topik</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 mb-2">
+                        <span class="text-xs font-bold uppercase">Tugas Proyek Masuk</span>
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <p id="kpi-tasks-submitted" class="text-2xl font-extrabold text-emerald-700">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Laporan proyek siap dinilai</p>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="font-bold text-base text-slate-900">Daftar Capaian & Rekap Nilai Peserta Didik</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                            <input id="teacher-search-input" type="text" oninput="renderTeacherTable()" placeholder="Cari nama atau kelas..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+                        <select id="teacher-class-filter" onchange="renderTeacherTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="ALL">Semua Kelas</option>
+                            <option value="X TKJ 1">X TKJ 1</option>
+                            <option value="X Farmasi 1">X Farmasi 1</option>
+                            <option value="X Agribisnis 1">X Agribisnis 1</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Responsive Table / Mobile Card Hybrid (Per LK-5 fix for <400px screens) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                <th class="py-3.5 px-5">Nama Peserta Didik</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">Progres Modul</th>
+                                <th class="py-3.5 px-4">Skor Kuis</th>
+                                <th class="py-3.5 px-4">Status Tugas Proyek</th>
+                                <th class="py-3.5 px-5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Card List View (<768px) -->
+                <div id="teacher-mobile-cards" class="md:hidden divide-y divide-slate-200"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: ADD NEW QUIZ QUESTION (FOR TEACHER) -->
+    <div id="add-question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Tambah Soal Kuis Kontekstual</h3>
+                <button onclick="closeAddQuestionModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="add-question-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Topik Projek IPAS</label>
+                    <input id="new-q-topic" type="text" required placeholder="Contoh: Energi dan Perubahannya" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Studi Kasus</label>
+                    <textarea id="new-q-text" rows="3" required placeholder="Tuliskan soal berbasis studi kasus SMK..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Opsi A</label>
+                        <input id="new-q-opt0" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Opsi B</label>
+                        <input id="new-q-opt1" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Opsi C</label>
+                        <input id="new-q-opt2" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Opsi D</label>
+                        <input id="new-q-opt3" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban Benar</label>
+                    <select id="new-q-correct" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="0">Opsi A</option>
+                        <option value="1">Opsi B</option>
+                        <option value="2">Opsi C</option>
+                        <option value="3">Opsi D</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pembahasan Singkat</label>
+                    <textarea id="new-q-explanation" rows="2" required placeholder="Jelaskan alasan ilmiah jawaban benar..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddQuestionModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700">Simpan ke Bank Soal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: VIEW STUDENT TASK DETAIL (FOR TEACHER) -->
+    <div id="task-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 id="modal-task-student" class="text-lg font-bold text-slate-900">Detail Tugas Siswa</h3>
+                    <p id="modal-task-class" class="text-xs text-slate-500">Kelas</p>
+                </div>
+                <button onclick="closeTaskDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-task-body" class="space-y-3 text-sm text-slate-700"></div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="closeTaskDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFICIAL ATTRIBUTION FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <i data-lucide="atom" class="w-4 h-4 text-teal-600"></i>
+                <span>© 2026 IPASVERSE — Dikembangkan oleh Hasrawati Sarif, SMKN 5 Kepulauan Selayar</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-[11px]">
+                <span>Projek IPAS Fase E (Kelas X SMK)</span>
+                <span>•</span>
+                <span>Aset Ikon: Lucide Icons (ISC) & Tipografi: Google Fonts (OFL)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FIREBASE SDK & APPLICATION LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. CURRICULUM DATA: MODULES & CONTEXTUAL QUIZ BANK (PROJEK IPAS FASE E)
+        // =========================================================================
+        const MODULES_DATA = [
+            {
+                id: 'mod-1',
+                number: '01',
+                title: 'Makhluk Hidup dan Lingkungannya',
+                subtitle: 'Interaksi Ekosistem, Keseimbangan Alam, & Pengelolaan Limbah Kejuruan',
+                duration: '2 JP (90 Menit)',
+                color: 'emerald',
+                svgIllustration: `
+                    <svg viewBox="0 0 240 120" class="w-full h-32 rounded-2xl bg-emerald-950/90 p-3">
+                        <circle cx="45" cy="35" r="16" fill="#fde047" opacity="0.9"/>
+                        <path d="M10 100 Q60 65 120 95 T230 90 L230 120 L10 120 Z" fill="#10b981" opacity="0.4"/>
+                        <path d="M0 105 Q80 80 150 105 T240 100 L240 120 L0 120 Z" fill="#059669"/>
+                        <g transform="translate(95, 38)">
+                            <rect x="22" y="35" width="6" height="25" fill="#78350f"/>
+                            <circle cx="25" cy="25" r="20" fill="#34d399"/>
+                            <circle cx="14" cy="30" r="14" fill="#10b981"/>
+                            <circle cx="36" cy="30" r="14" fill="#059669"/>
+                        </g>
+                        <text x="155" y="42" fill="#a7f3d0" font-size="9" font-family="sans-serif" font-weight="bold">Ekosistem &amp; Siklus Materi</text>
+                        <text x="155" y="55" fill="#d1fae5" font-size="7.5" font-family="sans-serif">Biotik ↔ Abiotik</text>
+                    </svg>
+                `,
+                concepts: [
+                    'Komponen ekosistem terdiri atas faktor biotik (produsen, konsumen, dekomposer) dan faktor abiotik (suhu, cahaya, pH air, kelembapan).',
+                    'Interaksi antar-komponen membentuk aliran energi (rantai makanan) serta siklus biogeokimia yang menjaga daya dukung lingkungan.',
+                    'Aktivitas manusia dan limbah kegiatan kejuruan yang melebihi ambang batas dapat memicu pencemaran tanah, air, maupun udara.'
+                ],
+                vocationalCase: {
+                    title: 'Studi Kasus Kejuruan Kesehatan/Farmasi & Pesisir Kepulauan Selayar',
+                    scenario: 'Laboratorium praktik farmasi dan klinik kesehatan menghasilkan limbah sisa bahan kimia dan kemasan obat, sementara wilayah pesisir Kepulauan Selayar rentan terhadap pencemaran mikroplastik.',
+                    analysis: 'Melalui prinsip IPAS, peserta didik mengklasifikasikan limbah B3 dan non-B3, merancang sistem filtrasi sederhana, serta menerapkan prosedur sanitasi ramah lingkungan agar tidak mencemari ekosistem perairan.'
+                }
+            },
+            {
+                id: 'mod-2',
+                number: '02',
+                title: 'Zat dan Perubahannya',
+                subtitle: 'Sifat Fisika-Kimia, Klasifikasi Materi, & Pemisahan Campuran',
+                duration: '2 JP (90 Menit)',
+                color: 'blue',
+                svgIllustration: `
+                    <svg viewBox="0 0 240 120" class="w-full h-32 rounded-2xl bg-blue-950/90 p-3">
+                        <g transform="translate(45, 20)">
+                            <path d="M15 0 L35 0 L35 20 L48 65 Q50 75 40 75 L10 75 Q0 75 2 65 L15 20 Z" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+                            <path d="M5 55 L45 55 L48 65 Q50 75 40 75 L10 75 Q0 75 2 65 Z" fill="#38bdf8" opacity="0.7"/>
+                            <circle cx="20" cy="45" r="3" fill="#bae6fd"/>
+                            <circle cx="28" cy="35" r="2.5" fill="#bae6fd"/>
+                        </g>
+                        <text x="115" y="45" fill="#93c5fd" font-size="9" font-family="sans-serif" font-weight="bold">Perubahan Fisika &amp; Kimia</text>
+                        <text x="115" y="59" fill="#dbeafe" font-size="7.5" font-family="sans-serif">Filtrasi • Destilasi • pH Larutan</text>
+                    </svg>
+                `,
+                concepts: [
+                    'Materi diklasifikasikan menjadi zat tunggal (unsur dan senyawa) serta campuran (homogen/larutan dan heterogen/suspensi-koloid).',
+                    'Perubahan fisika tidak menghasilkan zat baru (perubahan wujud, pelarutan), sedangkan perubahan kimia menghasilkan zat baru dengan sifat berbeda (oksidasi, fermentasi, pembakaran).',
+                    'Pemisahan campuran memanfaatkan perbedaan sifat fisika seperti titik didih (destilasi), ukuran partikel (filtrasi), dan kelarutan (kromatografi).'
+                ],
+                vocationalCase: {
+                    title: 'Studi Kasus Kejuruan Farmasi & Pengolahan Hasil Perikanan',
+                    scenario: 'Dalam pembuatan sediaan salep/sirup di laboratorium farmasi maupun pemurnian air bersih di daerah kepulauan, diperlukan ketepatan komposisi larutan dan teknik pemisahan zat pengotor.',
+                    analysis: 'Siswa menerapkan perhitungan konsentrasi larutan dan teknik filtrasi-destilasi sederhana untuk memperoleh pelarut murni serta mencegah reaksi oksidasi yang merusak mutu bahan.'
+                }
+            },
+            {
+                id: 'mod-3',
+                number: '03',
+                title: 'Energi dan Perubahannya',
+                subtitle: 'Hukum Kekekalan Energi, Efisiensi Daya Listrik, & Energi Terbarukan',
+                duration: '2 JP (90 Menit)',
+                color: 'teal',
+                svgIllustration: `
+                    <svg viewBox="0 0 240 120" class="w-full h-32 rounded-2xl bg-teal-950/90 p-3">
+                        <polygon points="75,18 52,62 70,62 62,102 95,52 75,52" fill="#2dd4bf"/>
+                        <circle cx="72" cy="60" r="42" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <text x="125" y="45" fill="#5eead4" font-size="9" font-family="sans-serif" font-weight="bold">Konversi &amp; Efisiensi Energi</text>
+                        <text x="125" y="59" fill="#ccfbf1" font-size="7.5" font-family="sans-serif">W = P × t  |  Energi Surya &amp; Angin</text>
+                    </svg>
+                `,
+                concepts: [
+                    'Energi tidak dapat diciptakan maupun dimusnahkan, melainkan hanya berubah bentuk (Hukum Kekekalan Energi), misalnya energi listrik menjadi energi kalor dan cahaya.',
+                    'Besar energi listrik dihitung melalui hubungan W = P × t (Watt × waktu), yang menjadi dasar audit efisiensi pemakaian daya perangkat.',
+                    'Potensi energi terbarukan di wilayah kepulauan seperti energi surya (panel fotovoltaik) dan angin dapat mengurangi ketergantungan pada bahan bakar fosil.'
+                ],
+                vocationalCase: {
+                    title: 'Studi Kasus Kejuruan Teknologi Komputer & Jaringan (TKJ)',
+                    scenario: 'Ruang server dan laboratorium komputer SMK beroperasi selama 8 jam per hari dengan 25 unit komputer dan pendingin ruangan (AC), menyebabkan lonjakan konsumsi daya dan panas berlebih.',
+                    analysis: 'Siswa menghitung total konsumsi energi harian (kWh), menganalisis pelepasan energi kalor pada prosesor/catu daya, dan merancang pengaturan mode hemat daya serta peluang integrasi panel surya.'
+                }
+            }
+        ];
+
+        const DEFAULT_QUIZ_QUESTIONS = [
+            {
+                id: 'q1',
+                topic: 'Makhluk Hidup dan Lingkungannya',
+                question: 'Di laboratorium praktik SMK Kesehatan, sisa larutan desinfektan dan kemasan bahan kimia tidak boleh langsung dibuang ke saluran air umum karena...',
+                options: [
+                    'Dapat meningkatkan suhu air secara drastis dalam hitungan detik',
+                    'Mengubah derajat keasaman (pH) dan meracuni organisme dekomposer serta biota perairan',
+                    'Mempercepat pertumbuhan terumbu karang di wilayah pesisir',
+                    'Mengubah air limbah menjadi air tawar siap konsumsi'
+                ],
+                correctIndex: 1,
+                explanation: 'Limbah kimia dapat mengubah pH dan bersifat toksik bagi mikroorganisme pengurai maupun biota air sehingga merusak keseimbangan ekosistem.'
+            },
+            {
+                id: 'q2',
+                topic: 'Zat dan Perubahannya',
+                question: 'Seorang siswa SMK ingin memperoleh air bersih bebas garam dari air payau di wilayah pesisir menggunakan prinsip perbedaan titik didih. Teknik pemisahan campuran yang paling tepat adalah...',
+                options: [
+                    'Filtrasi menggunakan kertas saring biasa',
+                    'Sublimasi pada suhu ruang',
+                    'Destilasi (penyulingan) sederhana melalui penguapan dan kondensasi',
+                    'Dekantasi dengan mendiamkan air selama 10 menit'
+                ],
+                correctIndex: 2,
+                explanation: 'Garam terlarut dalam air membentuk campuran homogen yang tidak bisa disaring biasa; destilasi memisahkan air murni berdasarkan titik didihnya.'
+            },
+            {
+                id: 'q3',
+                topic: 'Zat dan Perubahannya',
+                question: 'Peristiwa berikut yang termasuk perubahan kimia dalam kegiatan praktikum kejuruan SMK adalah...',
+                options: [
+                    'Mencairnya lilin parafin saat dipanaskan pada cawan',
+                    'Melarutkan serbuk gula ke dalam air hangat',
+                    'Berkaratnya komponen logam besi pada rak alat akibat paparan udara lembap',
+                    'Memotong kabel tembaga menjadi beberapa bagian pendek'
+                ],
+                correctIndex: 2,
+                explanation: 'Perkaratan (korosi) adalah reaksi oksidasi logam besi dengan oksigen dan air yang menghasilkan zat baru berupa oksida besi.'
+            },
+            {
+                id: 'q4',
+                topic: 'Energi dan Perubahannya',
+                question: 'Sebuah laboratorium komputer TKJ mengoperasikan 10 unit komputer dengan daya masing-masing 200 Watt selama 5 jam setiap hari. Total energi listrik yang digunakan dalam sehari adalah...',
+                options: [
+                    '1,0 kWh',
+                    '5,0 kWh',
+                    '10,0 kWh',
+                    '20,0 kWh'
+                ],
+                correctIndex: 2,
+                explanation: 'Total daya = 10 × 200 W = 2.000 W = 2 kW. Energi listrik W = P × t = 2 kW × 5 jam = 10,0 kWh.'
+            },
+            {
+                id: 'q5',
+                topic: 'Energi dan Perubahannya',
+                question: 'Pada perangkat catu daya (power supply) komputer yang bekerja terus-menerus, sebagian energi listrik berubah menjadi energi kalor sehingga casing terasa hangat. Upaya penerapan konsep IPAS yang tepat adalah...',
+                options: [
+                    'Menutup seluruh lubang ventilasi agar debu tidak masuk',
+                    'Memastikan sirkulasi udara dan kipas pendingin bekerja optimal untuk membuang kalor secara konveksi',
+                    'Menumpuk perangkat elektronik berdekatan tanpa jarak',
+                    'Menaikkan tegangan listrik melebihi batas spesifikasi perangkat'
+                ],
+                correctIndex: 1,
+                explanation: 'Perpindahan kalor secara konveksi melalui aliran udara kipas mencegah overheating dan menjaga efisiensi komponen elektronik.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE & FIREBASE / IN-MEMORY RBAC STORE
+        // =========================================================================
+        let db = null;
+        let auth = null;
+        let firebaseUser = null;
+        let isFirebaseReady = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ipasverse-smkn5-selayar';
+
+        // Seed realistic initial class records so Teacher Dashboard looks rich immediately
+        const SEED_STUDENTS = {
+            '0081001': {
+                studentId: '0081001',
+                name: 'Nurul Aulia',
+                studentClass: 'X TKJ 1',
+                completedModules: ['mod-1', 'mod-2'],
+                quizScore: 80,
+                quizAnswers: { 0: 1, 1: 2, 2: 2, 3: 2, 4: 0 },
+                quizSubmitted: true,
+                taskSubmission: {
+                    topic: 'Energi dan Perubahannya',
+                    title: 'Audit Efisiensi Daya Listrik Ruang Praktik TKJ',
+                    summary: 'Berdasarkan pengamatan pada 15 unit PC di lab TKJ, pengaturan sleep mode otomatis setelah 10 menit tidak aktif mampu menghemat konsumsi daya hingga 18% per minggu.',
+                    link: 'https://drive.google.com/example-audit-tkj',
+                    submittedAt: '11 Des 2026, 10:15'
+                },
+                updatedAt: '11 Des 2026'
+            },
+            '0081002': {
+                studentId: '0081002',
+                name: 'Muh. Fadhil Pratama',
+                studentClass: 'X TKJ 1',
+                completedModules: ['mod-1', 'mod-2', 'mod-3'],
+                quizScore: 100,
+                quizAnswers: { 0: 1, 1: 2, 2: 2, 3: 2, 4: 1 },
+                quizSubmitted: true,
+                taskSubmission: {
+                    topic: 'Energi dan Perubahannya',
+                    title: 'Rancangan Penerangan Panel Surya Mini untuk Pos Keamanan Sekolah',
+                    summary: 'Memanfaatkan radiasi matahari pesisir Kepulauan Selayar untuk menyuplai lampu LED DC 12V di gerbang sekolah sebagai penerapan konversi energi terbarukan.',
+                    link: '',
+                    submittedAt: '11 Des 2026, 14:20'
+                },
+                updatedAt: '11 Des 2026'
+            },
+            '0081003': {
+                studentId: '0081003',
+                name: 'Siti Rahmawati',
+                studentClass: 'X Farmasi 1',
+                completedModules: ['mod-1', 'mod-2'],
+                quizScore: 80,
+                quizAnswers: { 0: 1, 1: 2, 2: 2, 3: 0, 4: 1 },
+                quizSubmitted: true,
+                taskSubmission: {
+                    topic: 'Zat dan Perubahannya',
+                    title: 'Pemurnian Akuades Sederhana untuk Praktikum Dasar Kefarmasian',
+                    summary: 'Menguji proses destilasi sederhana untuk memisahkan mineral terlarut sehingga diperoleh pelarut jernih dengan pH netral.',
+                    link: '',
+                    submittedAt: '12 Des 2026, 08:40'
+                },
+                updatedAt: '12 Des 2026'
+            },
+            '0081004': {
+                studentId: '0081004',
+                name: 'Ahmad Fauzan',
+                studentClass: 'X Agribisnis 1',
+                completedModules: ['mod-1'],
+                quizScore: null,
+                quizAnswers: {},
+                quizSubmitted: false,
+                taskSubmission: null,
+                updatedAt: '12 Des 2026'
+            }
+        };
+
+        const state = {
+            currentUser: null, // { role: 'siswa'|'guru', id, name, userClass }
+            activeView: 'login',
+            activeModuleId: 'mod-1',
+            activeQuizIndex: 0,
+            selectedAnswers: {},
+            quizSubmitted: false,
+            quizScore: null,
+            quizQuestions: [...DEFAULT_QUIZ_QUESTIONS],
+            studentsMap: JSON.parse(JSON.stringify(SEED_STUDENTS))
+        };
+
+        // Initialize Firebase if global config is available (strictly adhering to mandatory rules)
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        firebaseUser = user;
+                        if (user) {
+                            isFirebaseReady = true;
+                            subscribeToFirestoreData();
+                        }
+                    });
+                }
+            } catch (err) {
+                console.warn('Running in standalone single-session mode:', err.message);
+            }
+        }
+
+        // Firestore Real-Time Listeners (Rule 1 & Rule 2 compliant: simple collection queries only)
+        function subscribeToFirestoreData() {
+            if (!isFirebaseReady || !firebaseUser || !db) return;
+
+            const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'ipasverse_students');
+            onSnapshot(studentsCol, (snapshot) => {
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.studentId) {
+                        state.studentsMap[data.studentId] = data;
+                    }
+                });
+                refreshActiveUI();
+            }, (error) => {
+                console.error('Firestore students listener error:', error);
+            });
+
+            const questionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'ipasverse_questions');
+            onSnapshot(questionsCol, (snapshot) => {
+                const customQuestions = [];
+                snapshot.forEach((docSnap) => {
+                    customQuestions.push(docSnap.data());
+                });
+                if (customQuestions.length > 0) {
+                    state.quizQuestions = [...DEFAULT_QUIZ_QUESTIONS, ...customQuestions];
+                    refreshActiveUI();
+                }
+            }, (error) => {
+                console.error('Firestore questions listener error:', error);
+            });
+        }
+
+        async function persistStudentRecord(studentRecord) {
+            state.studentsMap[studentRecord.studentId] = studentRecord;
+            if (isFirebaseReady && firebaseUser && db) {
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ipasverse_students', studentRecord.studentId);
+                    await setDoc(ref, studentRecord);
+                } catch (e) {
+                    console.error('Gagal menyinkronkan data ke cloud:', e);
+                }
+            }
+        }
+
+        async function persistCustomQuestion(questionObj) {
+            state.quizQuestions.push(questionObj);
+            if (isFirebaseReady && firebaseUser && db) {
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ipasverse_questions', questionObj.id);
+                    await setDoc(ref, questionObj);
+                } catch (e) {
+                    console.error('Gagal menyimpan soal baru ke cloud:', e);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 3. UI UTILITIES: TOAST & CUSTOM CONFIRMATION MODAL
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-teal-500',
+                warning: 'bg-amber-900 text-amber-50 border-amber-400',
+                error: 'bg-rose-900 text-rose-50 border-rose-400'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                warning: 'alert-circle',
+                error: 'shield-alert'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.success} text-xs font-medium fade-in`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-teal-400"></i>
+                <span class="leading-snug">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function openConfirmModal({ title, subtitle, message, okText, onConfirm }) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-subtitle').textContent = subtitle;
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-ok-btn').querySelector('span').textContent = okText || 'Ya, Lanjutkan';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+            const okBtn = document.getElementById('confirm-ok-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                cancelBtn.onclick = null;
+                okBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        // =========================================================================
+        // 4. AUTHENTICATION & RBAC NAVIGATION CONTROLLER
+        // =========================================================================
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const role = document.querySelector('input[name="loginRole"]:checked').value;
+            const name = document.getElementById('login-name').value.trim();
+            const id = document.getElementById('login-id').value.trim();
+            const userClass = document.getElementById('login-class').value;
+
+            if (!name || !id) {
+                showToast('Harap lengkapi Nama dan NISN/NIP terlebih dahulu.', 'warning');
+                return;
+            }
+            loginUser({ role, id, name, userClass });
+        });
+
+        window.quickDemoLogin = function(role) {
+            if (role === 'siswa') {
+                loginUser({
+                    role: 'siswa',
+                    id: '0081001',
+                    name: 'Nurul Aulia',
+                    userClass: 'X TKJ 1'
+                });
+            } else {
+                loginUser({
+                    role: 'guru',
+                    id: '198805122015042001',
+                    name: 'Hasrawati Sarif, S.Pd.',
+                    userClass: 'Guru Projek IPAS'
+                });
+            }
+        };
+
+        function loginUser(userObj) {
+            state.currentUser = userObj;
+
+            if (userObj.role === 'siswa') {
+                // Ensure student record exists in isolated store
+                if (!state.studentsMap[userObj.id]) {
+                    const newRecord = {
+                        studentId: userObj.id,
+                        name: userObj.name,
+                        studentClass: userObj.userClass,
+                        completedModules: [],
+                        quizScore: null,
+                        quizAnswers: {},
+                        quizSubmitted: false,
+                        taskSubmission: null,
+                        updatedAt: '12 Des 2026'
+                    };
+                    persistStudentRecord(newRecord);
+                }
+                const record = state.studentsMap[userObj.id];
+                state.selectedAnswers = { ...(record.quizAnswers || {}) };
+                state.quizSubmitted = !!record.quizSubmitted;
+                state.quizScore = record.quizScore;
+                state.activeQuizIndex = 0;
+            }
+
+            // Setup Navbar
+            document.getElementById('app-navbar').classList.remove('hidden');
+            document.getElementById('nav-user-name').textContent = userObj.name;
+            document.getElementById('nav-class-label').textContent = userObj.userClass;
+
+            const roleBadge = document.getElementById('nav-role-badge');
+            if (userObj.role === 'guru') {
+                roleBadge.textContent = 'GURU PENGAMPU';
+                roleBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800';
+            } else {
+                roleBadge.textContent = 'SISWA';
+                roleBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-teal-100 text-teal-800';
+            }
+
+            renderNavigationMenu();
+
+            if (userObj.role === 'guru') {
+                switchView('teacher-dashboard');
+                showToast(`Selamat datang, ${userObj.name}. Akses Dashboard Guru aktif.`, 'success');
+            } else {
+                switchView('home');
+                showToast(`Berhasil masuk sebagai ${userObj.name} (${userObj.userClass}).`, 'success');
+            }
+        }
+
+        window.handleLogout = function() {
+            state.currentUser = null;
+            document.getElementById('app-navbar').classList.add('hidden');
+            hideAllViews();
+            document.getElementById('view-login').classList.remove('hidden');
+            showToast('Anda telah keluar dari sesi IPASVERSE.', 'success');
+        };
+
+        function renderNavigationMenu() {
+            const desktopNav = document.getElementById('nav-links');
+            const mobileNav = document.getElementById('mobile-nav-links');
+            const role = state.currentUser?.role;
+
+            const menus = role === 'guru'
+                ? [
+                    { id: 'teacher-dashboard', label: 'Dashboard Rekap Kelas', icon: 'layout-dashboard' },
+                    { id: 'modules', label: 'Pratinjau Modul IPAS', icon: 'book-open' }
+                  ]
+                : [
+                    { id: 'home', label: 'Beranda & Panduan', icon: 'home' },
+                    { id: 'modules', label: 'Modul Materi', icon: 'book-open' },
+                    { id: 'quiz', label: 'Kuis & Tugas', icon: 'check-square' }
+                  ];
+
+            desktopNav.innerHTML = menus.map(m => `
+                <button onclick="switchView('${m.id}')" data-nav="${m.id}" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+                    <span>${m.label}</span>
+                </button>
+            `).join('');
+
+            mobileNav.innerHTML = menus.map(m => `
+                <button onclick="switchView('${m.id}')" data-nav="${m.id}" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-600">
+                    <i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>
+                    <span>${m.label}</span>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function hideAllViews() {
+            ['view-login', 'view-student-home', 'view-modules', 'view-quiz', 'view-teacher-dashboard'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        window.switchView = function(viewName) {
+            if (!state.currentUser) {
+                hideAllViews();
+                document.getElementById('view-login').classList.remove('hidden');
+                return;
+            }
+
+            // RBAC Guard: Prevent Student from accessing Teacher Dashboard
+            if (viewName === 'teacher-dashboard' && state.currentUser.role !== 'guru') {
+                showToast('Akses ditolak (RBAC): Halaman ini hanya untuk Guru Pengampu.', 'error');
+                return;
+            }
+
+            // RBAC Guard: Redirect Teacher if trying to access student-only home
+            if (viewName === 'home' && state.currentUser.role === 'guru') {
+                viewName = 'teacher-dashboard';
+            }
+
+            state.activeView = viewName;
+            hideAllViews();
+
+            // Update active state on nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === viewName;
+                if (isTarget) {
+                    btn.classList.add('bg-white', 'text-teal-700', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-white', 'text-teal-700', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            if (viewName === 'home') {
+                document.getElementById('view-student-home').classList.remove('hidden');
+                renderStudentHome();
+            } else if (viewName === 'modules') {
+                document.getElementById('view-modules').classList.remove('hidden');
+                renderModulesView();
+            } else if (viewName === 'quiz') {
+                document.getElementById('view-quiz').classList.remove('hidden');
+                renderQuizView();
+                loadSavedTaskForm();
+            } else if (viewName === 'teacher-dashboard') {
+                document.getElementById('view-teacher-dashboard').classList.remove('hidden');
+                renderTeacherDashboard();
+            }
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function refreshActiveUI() {
+            if (!state.currentUser) return;
+            if (state.activeView === 'home') renderStudentHome();
+            if (state.activeView === 'modules') renderModulesView();
+            if (state.activeView === 'quiz') renderQuizView();
+            if (state.activeView === 'teacher-dashboard') renderTeacherDashboard();
+        }
+
+        // =========================================================================
+        // 5. STUDENT HOME & MODULE EXPLORATION LOGIC
+        // =========================================================================
+        function getCurrentStudentRecord() {
+            if (!state.currentUser || state.currentUser.role !== 'siswa') return null;
+            return state.studentsMap[state.currentUser.id];
+        }
+
+        function calculateStudentProgress(record) {
+            if (!record) return 0;
+            const modScore = ((record.completedModules?.length || 0) / MODULES_DATA.length) * 50;
+            const quizPart = record.quizSubmitted ? 30 : 0;
+            const taskPart = record.taskSubmission ? 20 : 0;
+            return Math.round(modScore + quizPart + taskPart);
+        }
+
+        function renderStudentHome() {
+            const record = getCurrentStudentRecord();
+            if (!record) return;
+
+            document.getElementById('student-welcome-name').textContent = record.name;
+            const pct = calculateStudentProgress(record);
+            document.getElementById('student-progress-percent').textContent = `${pct}%`;
+            document.getElementById('student-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('stat-modules-done').textContent = `${record.completedModules.length}/${MODULES_DATA.length}`;
+            document.getElementById('stat-quiz-score').textContent = record.quizSubmitted ? record.quizScore : '-';
+            document.getElementById('stat-task-status').textContent = record.taskSubmission ? 'Terkirim' : 'Belum';
+
+            const cardsContainer = document.getElementById('home-module-cards');
+            cardsContainer.innerHTML = MODULES_DATA.map(mod => {
+                const isDone = record.completedModules.includes(mod.id);
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">TOPIK ${mod.number}</span>
+                                ${isDone
+                                    ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Selesai</span>`
+                                    : `<span class="text-xs font-medium text-slate-400">${mod.duration}</span>`
+                                }
+                            </div>
+                            <h4 class="font-bold text-base text-slate-900 mb-1.5">${mod.title}</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-4">${mod.subtitle}</p>
+                        </div>
+                        <button onclick="openSpecificModule('${mod.id}')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-teal-600 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                            <span>${isDone ? 'Tinjau Ulang Materi' : 'Pelajari Modul'}</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.openSpecificModule = function(modId) {
+            state.activeModuleId = modId;
+            switchView('modules');
+        };
+
+        function renderModulesView() {
+            const record = getCurrentStudentRecord();
+            const isStudent = state.currentUser?.role === 'siswa';
+
+            // Render Sidebar List
+            const sidebar = document.getElementById('module-sidebar-list');
+            sidebar.innerHTML = MODULES_DATA.map(mod => {
+                const isActive = mod.id === state.activeModuleId;
+                const isDone = isStudent && record?.completedModules.includes(mod.id);
+                return `
+                    <button onclick="selectModuleTopic('${mod.id}')" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                        isActive
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                            : 'bg-white text-slate-800 border-slate-200 hover:border-teal-400'
+                    }">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-teal-300' : 'text-teal-600'}">Topik ${mod.number} • ${mod.duration}</span>
+                            <h3 class="font-bold text-sm mt-0.5">${mod.title}</h3>
+                        </div>
+                        ${isDone ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            // Render Active Module Content
+            const activeMod = MODULES_DATA.find(m => m.id === state.activeModuleId) || MODULES_DATA[0];
+            const isCompleted = isStudent && record?.completedModules.includes(activeMod.id);
+
+            const detailContainer = document.getElementById('module-detail-container');
+            detailContainer.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600">Modul Projek IPAS Fase E • Topik ${activeMod.number}</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${activeMod.title}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${activeMod.subtitle}</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${activeMod.duration}</span>
+                    </div>
+
+                    <!-- Lightweight SVG Educational Diagram -->
+                    <div>
+                        ${activeMod.svgIllustration}
+                    </div>
+
+                    <!-- Core Scientific Concepts -->
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
+                            <span>Ringkasan Konsep Inti IPAS</span>
+                        </h4>
+                        <ul class="space-y-2.5">
+                            ${activeMod.concepts.map((c, idx) => `
+                                <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-sm text-slate-700 leading-relaxed">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <span>${c}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- SMK Vocational Case Study -->
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-teal-50 to-blue-50 border border-teal-200/80 space-y-2.5">
+                        <div class="flex items-center gap-2 text-teal-900 font-bold text-sm">
+                            <i data-lucide="briefcase" class="w-4 h-4 text-teal-700"></i>
+                            <span>${activeMod.vocationalCase.title}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <strong>Konteks Masalah:</strong> ${activeMod.vocationalCase.scenario}
+                        </p>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <strong>Penerapan Ilmiah:</strong> ${activeMod.vocationalCase.analysis}
+                        </p>
+                    </div>
+
+                    <!-- Completion Action Footer -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        ${isStudent ? `
+                            <button onclick="toggleModuleComplete('${activeMod.id}')" class="px-5 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 ${
+                                isCompleted
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                    : 'bg-teal-600 hover:bg-teal-700 text-white shadow-md shadow-teal-600/20'
+                            }">
+                                <i data-lucide="${isCompleted ? 'check-circle-2' : 'circle-check'}" class="w-4 h-4"></i>
+                                <span>${isCompleted ? 'Modul Telah Ditandai Selesai' : 'Tandai Modul Selesai'}</span>
+                            </button>
+                            <button onclick="switchView('quiz')" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                                <span>Lanjut ke Kuis Evaluasi</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        ` : `
+                            <span class="text-xs text-slate-500 italic">Mode Pratinjau Guru Pengampu — Konten siap digunakan di kelas.</span>
+                        `}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        window.selectModuleTopic = function(modId) {
+            state.activeModuleId = modId;
+            renderModulesView();
+        };
+
+        window.toggleModuleComplete = function(modId) {
+            const record = getCurrentStudentRecord();
+            if (!record) return;
+
+            if (!record.completedModules.includes(modId)) {
+                record.completedModules.push(modId);
+                record.updatedAt = '12 Des 2026';
+                persistStudentRecord(record);
+                showToast('Selamat! Progres penyelesaian modul berhasil disimpan.', 'success');
+            } else {
+                showToast('Modul ini sudah tercatat selesai pada progres belajar Anda.', 'success');
+            }
+            renderModulesView();
+        };
+
+        // =========================================================================
+        // 6. INTERACTIVE QUIZ & CONFIRMATION MODAL + PROJECT SUBMISSION
+        // =========================================================================
+        window.switchEvalTab = function(tabName) {
+            const btnQuiz = document.getElementById('tab-btn-quiz');
+            const btnTask = document.getElementById('tab-btn-task');
+            const panelQuiz = document.getElementById('eval-panel-quiz');
+            const panelTask = document.getElementById('eval-panel-task');
+
+            if (tabName === 'quiz') {
+                btnQuiz.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                btnTask.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                panelQuiz.classList.remove('hidden');
+                panelTask.classList.add('hidden');
+            } else {
+                btnTask.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                btnQuiz.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                panelTask.classList.remove('hidden');
+                panelQuiz.classList.add('hidden');
+            }
+        };
+
+        function renderQuizView() {
+            const questions = state.quizQuestions;
+            const currentIdx = state.activeQuizIndex;
+            const q = questions[currentIdx];
+
+            // Result banner visibility
+            const resultBanner = document.getElementById('quiz-result-banner');
+            if (state.quizSubmitted) {
+                resultBanner.classList.remove('hidden');
+                document.getElementById('final-quiz-score').textContent = state.quizScore;
+                document.getElementById('final-quiz-feedback').textContent =
+                    state.quizScore >= 80
+                        ? 'Luar biasa! Pemahaman konsep IPAS kontekstual Anda sangat baik.'
+                        : 'Bagus! Tinjau kembali pembahasan di bawah untuk memperkuat konsep yang masih keliru.';
+            } else {
+                resultBanner.classList.add('hidden');
+            }
+
+            // Answered counter
+            const answeredCount = Object.keys(state.selectedAnswers).length;
+            document.getElementById('quiz-answered-counter').textContent = `Terjawab: ${answeredCount} dari ${questions.length} soal`;
+
+            // Question Navigator Pills
+            const pillsContainer = document.getElementById('quiz-nav-pills');
+            pillsContainer.innerHTML = questions.map((item, idx) => {
+                const isSelected = idx === currentIdx;
+                const isAnswered = state.selectedAnswers[idx] !== undefined;
+                let pillStyle = 'bg-slate-100 text-slate-600 border-slate-200';
+                if (state.quizSubmitted) {
+                    const isRight = state.selectedAnswers[idx] === item.correctIndex;
+                    pillStyle = isRight ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+                } else if (isSelected) {
+                    pillStyle = 'bg-slate-900 text-white border-slate-900';
+                } else if (isAnswered) {
+                    pillStyle = 'bg-teal-100 text-teal-800 border-teal-300';
+                }
+
+                return `
+                    <button onclick="jumpToQuestion(${idx})" class="w-9 h-9 rounded-xl border text-xs font-bold transition ${pillStyle}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+
+            // Question Body
+            const letters = ['A', 'B', 'C', 'D'];
+            const chosen = state.selectedAnswers[currentIdx];
+
+            const card = document.getElementById('quiz-question-card');
+            card.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+                            Soal ${currentIdx + 1} dari ${questions.length} • ${q.topic}
+                        </span>
+                    </div>
+
+                    <p class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                        ${q.question}
+                    </p>
+
+                    <div class="space-y-3">
+                        ${q.options.map((opt, optIdx) => {
+                            const isPicked = chosen === optIdx;
+                            let optClass = 'border-slate-200 hover:border-teal-400 bg-white text-slate-800';
+                            let badgeClass = 'bg-slate-100 text-slate-700';
+
+                            if (state.quizSubmitted) {
+                                if (optIdx === q.correctIndex) {
+                                    optClass = 'border-emerald-500 bg-emerald-50/80 text-emerald-950';
+                                    badgeClass = 'bg-emerald-600 text-white';
+                                } else if (isPicked && optIdx !== q.correctIndex) {
+                                    optClass = 'border-rose-400 bg-rose-50/80 text-rose-950';
+                                    badgeClass = 'bg-rose-600 text-white';
+                                }
+                            } else if (isPicked) {
+                                optClass = 'border-teal-600 bg-teal-50/70 text-teal-950 ring-2 ring-teal-500/20';
+                                badgeClass = 'bg-teal-600 text-white';
+                            }
+
+                            return `
+                                <button type="button" ${state.quizSubmitted ? 'disabled' : ''} onclick="selectQuizOption(${currentIdx}, ${optIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${optClass}">
+                                    <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">
+                                        ${letters[optIdx]}
+                                    </span>
+                                    <span class="text-sm font-medium leading-relaxed">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${state.quizSubmitted ? `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                            <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                                <span>Pembahasan Konsep IPAS:</span>
+                            </p>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Navigation & Submit Controls -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <button type="button" ${currentIdx === 0 ? 'disabled' : ''} onclick="jumpToQuestion(${currentIdx - 1})" class="px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 disabled:opacity-40 hover:bg-slate-50 transition flex items-center gap-1.5">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span>Sebelumnya</span>
+                        </button>
+
+                        <div class="flex items-center gap-2.5">
+                            ${currentIdx < questions.length - 1 ? `
+                                <button type="button" onclick="jumpToQuestion(${currentIdx + 1})" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center gap-1.5">
+                                    <span>Soal Berikutnya</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+
+                            ${!state.quizSubmitted ? `
+                                <button type="button" onclick="triggerQuizSubmitConfirmation()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-md shadow-teal-600/20 transition flex items-center gap-1.5">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>Kirim Jawaban Kuis</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        window.jumpToQuestion = function(idx) {
+            if (idx >= 0 && idx < state.quizQuestions.length) {
+                state.activeQuizIndex = idx;
+                renderQuizView();
+            }
+        };
+
+        window.selectQuizOption = function(qIdx, optIdx) {
+            if (state.quizSubmitted) return;
+            state.selectedAnswers[qIdx] = optIdx;
+            renderQuizView();
+        };
+
+        // Confirmation Pop-up before submitting quiz (Implemented per LK-4 & LK-5)
+        window.triggerQuizSubmitConfirmation = function() {
+            const total = state.quizQuestions.length;
+            const answered = Object.keys(state.selectedAnswers).length;
+
+            if (answered < total) {
+                showToast(`Masih ada ${total - answered} soal yang belum dijawab. Harap lengkapi semua soal.`, 'warning');
+                return;
+            }
+
+            openConfirmModal({
+                title: 'Konfirmasi Pengiriman Jawaban Kuis',
+                subtitle: `${answered} dari ${total} soal telah dijawab`,
+                message: 'Apakah Anda yakin ingin mengirim jawaban kuis sekarang? Setelah dikirim, skor akan dihitung otomatis dan tersimpan ke rekap nilai guru.',
+                okText: 'Ya, Kirim Jawaban',
+                onConfirm: finalizeQuizSubmission
+            });
+        };
+
+        function finalizeQuizSubmission() {
+            const questions = state.quizQuestions;
+            let correctCount = 0;
+            questions.forEach((q, idx) => {
+                if (state.selectedAnswers[idx] === q.correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+            state.quizSubmitted = true;
+            state.quizScore = score;
+
+            const record = getCurrentStudentRecord();
+            if (record) {
+                record.quizAnswers = { ...state.selectedAnswers };
+                record.quizSubmitted = true;
+                record.quizScore = score;
+                record.updatedAt = '12 Des 2026';
+                persistStudentRecord(record);
+            }
+
+            renderQuizView();
+            showToast(`Jawaban terkirim! Skor evaluasi kuis Anda: ${score}/100.`, 'success');
+        }
+
+        window.resetQuizAttempt = function() {
+            state.selectedAnswers = {};
+            state.quizSubmitted = false;
+            state.quizScore = null;
+            state.activeQuizIndex = 0;
+            renderQuizView();
+            showToast('Silakan kerjakan kembali latihan kuis.', 'success');
+        };
+
+        // Project Task Submission Form
+        function loadSavedTaskForm() {
+            const record = getCurrentStudentRecord();
+            if (!record || !record.taskSubmission) return;
+            const t = record.taskSubmission;
+            document.getElementById('task-topic').value = t.topic;
+            document.getElementById('task-title').value = t.title;
+            document.getElementById('task-summary').value = t.summary;
+            document.getElementById('task-link').value = t.link || '';
+            document.getElementById('task-last-saved').textContent = `Terakhir dikirim pada: ${t.submittedAt}`;
+        }
+
+        document.getElementById('task-submission-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const record = getCurrentStudentRecord();
+            if (!record) return;
+
+            const topic = document.getElementById('task-topic').value;
+            const title = document.getElementById('task-title').value.trim();
+            const summary = document.getElementById('task-summary').value.trim();
+            const link = document.getElementById('task-link').value.trim();
+
+            if (!title || !summary) {
+                showToast('Harap isi judul dan uraian proyek sebelum mengirim.', 'warning');
+                return;
+            }
+
+            openConfirmModal({
+                title: 'Konfirmasi Kirim Tugas Proyek',
+                subtitle: 'Laporan Studi Kasus Projek IPAS',
+                message: 'Apakah Anda yakin ingin mengirimkan laporan tugas proyek ini kepada guru pengampu?',
+                okText: 'Ya, Kirim Tugas',
+                onConfirm: () => {
+                    const nowStr = '12 Des 2026, 10:40';
+                    record.taskSubmission = {
+                        topic,
+                        title,
+                        summary,
+                        link,
+                        submittedAt: nowStr
+                    };
+                    record.updatedAt = '12 Des 2026';
+                    persistStudentRecord(record);
+                    document.getElementById('task-last-saved').textContent = `Terakhir dikirim pada: ${nowStr}`;
+                    showToast('Tugas proyek berhasil dikirim dan tersimpan di Dashboard Guru!', 'success');
+                }
+            });
+        });
+
+        // =========================================================================
+        // 7. TEACHER DASHBOARD, CSV EXPORT, & BANK SOAL MANAGEMENT
+        // =========================================================================
+        function renderTeacherDashboard() {
+            const students = Object.values(state.studentsMap);
+            const total = students.length;
+            const scoredStudents = students.filter(s => s.quizSubmitted && typeof s.quizScore === 'number');
+            const avgScore = scoredStudents.length > 0
+                ? Math.round(scoredStudents.reduce((acc, s) => acc + s.quizScore, 0) / scoredStudents.length)
+                : 0;
+
+            const avgModPct = total > 0
+                ? Math.round(students.reduce((acc, s) => acc + (((s.completedModules?.length || 0) / MODULES_DATA.length) * 100), 0) / total)
+                : 0;
+
+            const tasksCount = students.filter(s => !!s.taskSubmission).length;
+
+            document.getElementById('kpi-total-students').textContent = total;
+            document.getElementById('kpi-avg-score').textContent = avgScore;
+            document.getElementById('kpi-module-completion').textContent = `${avgModPct}%`;
+            document.getElementById('kpi-tasks-submitted').textContent = `${tasksCount}/${total}`;
+
+            renderTeacherTable();
+        }
+
+        window.renderTeacherTable = function() {
+            const search = (document.getElementById('teacher-search-input')?.value || '').toLowerCase();
+            const classFilter = document.getElementById('teacher-class-filter')?.value || 'ALL';
+
+            const filtered = Object.values(state.studentsMap).filter(s => {
+                const matchSearch = s.name.toLowerCase().includes(search) || s.studentClass.toLowerCase().includes(search) || s.studentId.includes(search);
+                const matchClass = classFilter === 'ALL' || s.studentClass === classFilter;
+                return matchSearch && matchClass;
+            });
+
+            // Desktop Table
+            const tbody = document.getElementById('teacher-table-body');
+            tbody.innerHTML = filtered.map(s => {
+                const modCount = s.completedModules?.length || 0;
+                const modPct = Math.round((modCount / MODULES_DATA.length) * 100);
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-5">
+                            <p class="font-bold text-slate-900">${s.name}</p>
+                            <p class="text-[11px] text-slate-500">NISN: ${s.studentId}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${s.studentClass}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-teal-600 rounded-full" style="width: ${modPct}%"></div>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700">${modCount}/3</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${s.quizSubmitted
+                                ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${s.quizScore >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${s.quizScore} / 100</span>`
+                                : `<span class="text-xs text-slate-400 italic">Belum mengerjakan</span>`
+                            }
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${s.taskSubmission
+                                ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200"><i data-lucide="file-check" class="w-3.5 h-3.5"></i> Terkirim</span>`
+                                : `<span class="text-xs text-slate-400">Belum ada</span>`
+                            }
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <button onclick="viewStudentTaskDetail('${s.studentId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-teal-600 text-white transition">
+                                Detail Tugas
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobile Card View (<768px — responsive adaptation per LK-5)
+            const mobileCards = document.getElementById('teacher-mobile-cards');
+            mobileCards.innerHTML = filtered.map(s => {
+                const modCount = s.completedModules?.length || 0;
+                return `
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="font-bold text-sm text-slate-900">${s.name}</p>
+                                <p class="text-xs text-slate-500">${s.studentClass} • NISN: ${s.studentId}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${s.quizSubmitted ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                                ${s.quizSubmitted ? `Skor: ${s.quizScore}` : 'Belum Kuis'}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+                            <span>Modul Selesai: <strong>${modCount}/3</strong></span>
+                            <span>Tugas: <strong>${s.taskSubmission ? 'Terkirim' : 'Belum'}</strong></span>
+                            <button onclick="viewStudentTaskDetail('${s.studentId}')" class="text-teal-700 font-bold underline">Lihat Detail</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        window.viewStudentTaskDetail = function(studentId) {
+            const s = state.studentsMap[studentId];
+            if (!s) return;
+
+            document.getElementById('modal-task-student').textContent = s.name;
+            document.getElementById('modal-task-class').textContent = `${s.studentClass} • NISN: ${s.studentId}`;
+
+            const body = document.getElementById('modal-task-body');
+            if (!s.taskSubmission) {
+                body.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-xs">
+                        Peserta didik ini belum mengirimkan laporan tugas proyek.
+                    </div>
+                `;
+            } else {
+                const t = s.taskSubmission;
+                body.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                            <span class="text-[11px] font-bold uppercase text-teal-700">${t.topic}</span>
+                            <h4 class="font-bold text-slate-900 mt-0.5">${t.title}</h4>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Uraian Analisis & Solusi:</p>
+                            <p class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700">${t.summary}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                            <span>Dikirim: ${t.submittedAt}</span>
+                            ${t.link ? `<a href="${t.link}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-bold underline">Buka Tautan Lampiran</a>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('task-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeTaskDetailModal = function() {
+            const modal = document.getElementById('task-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // Export Grades to CSV/Excel (Implemented per LK-4 & LK-5)
+        window.exportGradesToCSV = function() {
+            const students = Object.values(state.studentsMap);
+            const headers = ['No', 'NISN', 'Nama Peserta Didik', 'Kelas', 'Modul Selesai', 'Skor Kuis', 'Status Tugas Proyek', 'Judul Proyek'];
+            const rows = students.map((s, idx) => [
+                idx + 1,
+                `"${s.studentId}"`,
+                `"${s.name}"`,
+                `"${s.studentClass}"`,
+                `"${s.completedModules?.length || 0} dari ${MODULES_DATA.length}"`,
+                s.quizSubmitted ? s.quizScore : 'Belum',
+                s.taskSubmission ? 'Terkirim' : 'Belum',
+                `"${s.taskSubmission ? s.taskSubmission.title.replace(/"/g, '""') : '-'}"`
+            ]);
+
+            const csvContent = 'data:text/csv;charset=utf-8,'
+                + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'Rekap_Nilai_IPASVERSE_SMKN5_Selayar.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('File Rekap_Nilai_IPASVERSE_SMKN5_Selayar.csv berhasil diunduh!', 'success');
+        };
+
+        // Add New Quiz Question Modal
+        window.openAddQuestionModal = function() {
+            const modal = document.getElementById('add-question-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeAddQuestionModal = function() {
+            const modal = document.getElementById('add-question-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('add-question-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newQuestion = {
+                id: 'q-' + Date.now(),
+                topic: document.getElementById('new-q-topic').value.trim(),
+                question: document.getElementById('new-q-text').value.trim(),
+                options: [
+                    document.getElementById('new-q-opt0').value.trim(),
+                    document.getElementById('new-q-opt1').value.trim(),
+                    document.getElementById('new-q-opt2').value.trim(),
+                    document.getElementById('new-q-opt3').value.trim()
+                ],
+                correctIndex: parseInt(document.getElementById('new-q-correct').value, 10),
+                explanation: document.getElementById('new-q-explanation').value.trim()
+            };
+
+            persistCustomQuestion(newQuestion);
+            e.target.reset();
+            closeAddQuestionModal();
+            showToast(`Soal baru berhasil ditambahkan ke Bank Soal (Total: ${state.quizQuestions.length} soal).`, 'success');
+        });
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
